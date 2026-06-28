@@ -1,7 +1,6 @@
 import { useTickingPrices } from "./hooks/useTickingPrices";
 import { Navbar } from "./components/landing/Navbar";
 import { Hero } from "./components/landing/Hero";
-import { TickerBar } from "./components/landing/TickerBar";
 import { StatsBand } from "./components/landing/StatsBand";
 import { FeatureShowcase } from "./components/landing/FeatureShowcase";
 import { LiveLookInside } from "./components/landing/LiveLookInside";
@@ -19,8 +18,7 @@ export default function App() {
       </a>
       <Navbar />
       <main>
-        <Hero />
-        <TickerBar coins={coins} />
+        <Hero coins={coins} />
         <StatsBand />
         <FeatureShowcase coins={coins} />
         <LiveLookInside coins={coins} />

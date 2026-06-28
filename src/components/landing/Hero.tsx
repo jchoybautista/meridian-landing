@@ -1,6 +1,14 @@
+import { useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { TrendingUp, LineChart, Activity, ArrowRightCircle, Play } from "lucide-react";
 import { CoinScene } from "./CoinScene";
+import { CoinLogo } from "../CoinLogo";
+import type { LiveCoin } from "../../data/mockLive";
+
+const VIDEO_SRC =
+  "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260328_065045_c44942da-53c6-4804-b734-f9e07fc22e08.mp4";
+
+const FADE_DURATION = 0.5;
 
 const fadeUp = {
   hidden: { opacity: 0, y: 26 },
@@ -11,18 +19,62 @@ const fadeUp = {
   }),
 };
 
-export function Hero() {
+export function Hero({ coins }: { coins: LiveCoin[] }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    let rafId: number;
+
+    function updateFade() {
+      if (!video || !video.duration) { rafId = requestAnimationFrame(updateFade); return; }
+      const { currentTime, duration } = video;
+      if (currentTime < FADE_DURATION) {
+        video.style.opacity = String(currentTime / FADE_DURATION);
+      } else if (duration - currentTime <= FADE_DURATION) {
+        video.style.opacity = String(Math.max(0, (duration - currentTime) / FADE_DURATION));
+      } else {
+        video.style.opacity = "1";
+      }
+      rafId = requestAnimationFrame(updateFade);
+    }
+
+    function onCanPlay() { video!.play().catch(() => {}); rafId = requestAnimationFrame(updateFade); }
+    function onEnded() {
+      video!.style.opacity = "0";
+      setTimeout(() => { if (video) { video.currentTime = 0; video.play(); } }, 100);
+    }
+
+    video.addEventListener("canplay", onCanPlay, { once: true });
+    video.addEventListener("ended", onEnded);
+    video.play().catch(() => {});
+
+    return () => { cancelAnimationFrame(rafId); video.removeEventListener("ended", onEnded); };
+  }, []);
+
+  const tickerRow = [...coins, ...coins];
+
   return (
-    <section id="top" className="relative overflow-hidden pt-28 sm:pt-32">
-      {/* layered background */}
+    <section id="top" className="relative flex min-h-screen flex-col overflow-hidden">
+
+      {/* ── Background layers ── */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="grid-backdrop absolute inset-0 opacity-60" />
-        <div className="absolute -left-32 top-10 h-[420px] w-[420px] rounded-full bg-brand/20 blur-[120px]" />
-        <div className="absolute right-0 top-0 h-[460px] w-[460px] rounded-full bg-violet-glow/20 blur-[130px]" />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-base" />
+        <video
+          ref={videoRef}
+          className="absolute inset-0 h-full w-full object-cover opacity-0"
+          muted
+          playsInline
+        >
+          <source src={VIDEO_SRC} type="video/mp4" />
+        </video>
+        <div className="absolute inset-0 bg-base/30" />
+        <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent to-base" />
       </div>
 
-      <div className="relative mx-auto grid max-w-content grid-cols-1 items-center gap-8 px-5 pb-10 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:pb-20">
+      {/* ── Main content ── */}
+      <div className="relative z-10 mx-auto grid w-full max-w-content flex-1 grid-cols-1 items-center gap-8 px-5 pt-28 sm:px-8 sm:pt-32 lg:grid-cols-[1.05fr_1fr] lg:gap-6">
         {/* copy */}
         <div className="max-w-[600px]">
           <motion.span
@@ -78,7 +130,7 @@ export function Hero() {
             className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
           >
             <a
-              href="#top"
+              href="https://meridian-xi.vercel.app/"
               className="group inline-flex items-center justify-between gap-6 rounded-full bg-brand px-6 py-4 text-sm font-semibold text-white shadow-[0_6px_28px_rgba(99,102,241,0.4)] transition hover:bg-brand-hover hover:brightness-110 sm:min-w-[210px]"
             >
               Launch Meridian
@@ -113,6 +165,32 @@ export function Hero() {
           <CoinScene />
         </div>
       </div>
+
+      {/* ── Bottom crypto ticker (hero.html style) ── */}
+      <div className="relative z-10 w-full pb-10">
+        <div className="mx-auto flex max-w-5xl items-center gap-10 px-5 sm:px-8">
+          <p className="flex-shrink-0 text-sm leading-snug text-ink-muted/60">
+            Popular Crypto coins
+          </p>
+          <div
+            className="flex-1 overflow-hidden"
+            style={{
+              WebkitMaskImage: "linear-gradient(to right, transparent, black 10%, black 90%, transparent)",
+              maskImage: "linear-gradient(to right, transparent, black 10%, black 90%, transparent)",
+            }}
+          >
+            <div className="flex w-max animate-marquee items-center gap-10">
+              {tickerRow.map((c, i) => (
+                <div key={`${c.symbol}-${i}`} className="flex flex-shrink-0 items-center gap-2">
+                  <CoinLogo symbol={c.symbol} size={20} />
+                  <span className="text-sm font-semibold text-ink/70">{c.symbol}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
     </section>
   );
 }
