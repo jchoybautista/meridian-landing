@@ -23,7 +23,7 @@ export function CtaBand() {
         </p>
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <a
-            href="#top"
+            href="https://meridian-xi.vercel.app/"
             className="group inline-flex items-center gap-2 rounded-full bg-brand px-7 py-4 text-sm font-semibold text-white shadow-[0_6px_28px_rgba(99,102,241,0.45)] transition hover:bg-brand-hover hover:brightness-110"
           >
             Launch Meridian

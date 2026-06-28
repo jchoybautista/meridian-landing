@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { X, ArrowRight } from "lucide-react";
 import { Logo } from "../Logo";
 import { NAV_LINKS } from "./Navbar";
@@ -54,19 +55,19 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
 
             <div className="mt-auto flex flex-col gap-3">
               <a
-                href="#top"
+                href="https://meridian-xi.vercel.app/"
                 onClick={onClose}
                 className="inline-flex items-center justify-center gap-1.5 rounded-full bg-brand px-5 py-3 text-sm font-semibold text-white"
               >
                 Launch App <ArrowRight className="h-4 w-4" />
               </a>
-              <a
-                href="#top"
+              <Link
+                to="/signup?mode=signin"
                 onClick={onClose}
                 className="inline-flex items-center justify-center rounded-full border border-white/15 px-5 py-3 text-sm font-semibold text-ink"
               >
                 Sign in
-              </a>
+              </Link>
             </div>
           </motion.aside>
         </>

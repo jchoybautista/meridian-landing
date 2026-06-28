@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Menu, ArrowRight } from "lucide-react";
 import { Logo } from "../Logo";
 import { MobileMenu } from "./MobileMenu";
@@ -41,14 +42,14 @@ export function Navbar() {
           </div>
 
           <div className="hidden items-center gap-2.5 md:flex">
-            <a
-              href="#top"
+            <Link
+              to="/signup?mode=signin"
               className="rounded-full px-4 py-2 text-sm font-semibold text-ink-muted transition-colors hover:text-ink"
             >
               Sign in
-            </a>
+            </Link>
             <a
-              href="#top"
+              href="https://meridian-xi.vercel.app/"
               className="group inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white shadow-[0_4px_20px_rgba(99,102,241,0.35)] transition hover:bg-brand-hover"
             >
               Launch App
